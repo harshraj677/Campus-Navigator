@@ -1,0 +1,112 @@
+{
+  "generatedFrom": "presentation_research/evidence",
+  "runDate": "2026-12-17",
+  "javaTests": {
+    "command": "mvnw -B clean test (JaCoCo agent from command line) then package",
+    "total": 37,
+    "passed": 37,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "buildStatus": "SUCCESS",
+    "suites": [
+      {
+        "suite": "com.campusnavigator.algorithm.AStarAlgorithmTest",
+        "run": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 2.308
+      },
+      {
+        "suite": "com.campusnavigator.algorithm.ShippedCampusDataTest",
+        "run": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.205
+      },
+      {
+        "suite": "com.campusnavigator.ApiIntegrationTest",
+        "run": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 26.32
+      },
+      {
+        "suite": "com.campusnavigator.repository.DataFileValidationTest",
+        "run": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.411
+      },
+      {
+        "suite": "com.campusnavigator.service.AlternativeRouteTest",
+        "run": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.65
+      }
+    ],
+    "evidence": "evidence/mvn_test.log"
+  },
+  "apiTests": {
+    "command": "node presentation_research/tools/api-tests.js",
+    "total": 35,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "firstRun": "34 passed, 1 failed (TC35); fixed and rerun",
+    "evidence": "test_results.csv"
+  },
+  "browserE2eChrome": {
+    "command": "E2E_ALLOW_DATA_CHANGES=1 E2E_BROWSER=chrome npm run e2e",
+    "passed": 57,
+    "failed": 0,
+    "build": "after contrast fix",
+    "evidence": "evidence/e2e_chrome.log"
+  },
+  "browserE2eEdge": {
+    "command": "E2E_ALLOW_DATA_CHANGES=1 npm run e2e",
+    "passed": 57,
+    "failed": 0,
+    "build": "before the one-class contrast fix",
+    "evidence": "evidence/e2e_edge.log"
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "status": "PASS",
+    "evidence": "evidence/typecheck.log"
+  },
+  "frontendBuild": {
+    "command": "npm run build",
+    "status": "PASS",
+    "evidence": "evidence/frontend_build.log"
+  },
+  "npmAudit": {
+    "command": "npm audit",
+    "vulnerabilities": 0,
+    "evidence": "evidence/npm_audit.log"
+  },
+  "notConfigured": [
+    "frontend unit tests",
+    "linter"
+  ],
+  "notTested": [
+    "Java dependency vulnerability scan",
+    "Firefox and Safari",
+    "real mobile devices",
+    "screen reader",
+    "load testing"
+  ],
+  "coverage": {
+    "linePercent": 92.2,
+    "branchPercent": 74.4,
+    "astarLinePercent": 99.1,
+    "astarBranchPercent": 91.3,
+    "evidence": "evidence/jacoco.csv"
+  }
+}

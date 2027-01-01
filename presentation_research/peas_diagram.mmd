@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph env["Environment"]
+    e1["Campus walking graph:<br/>locations, paths, lengths,<br/>blocked paths, closed locations"]
+  end
+  subgraph agent["Goal-based route-planning agent"]
+    s["Sensors<br/>start and destination chosen by the user<br/>current graph data and blocked status"]
+    p["Agent program<br/>A* search: f(n) = g(n) + h(n)"]
+    act["Actuators<br/>highlighted route, directions,<br/>distance, time, search trace"]
+    s --> p --> act
+  end
+  e1 -- percepts --> s
+  act -- "displayed to the user, who walks" --> e1
+  perf["Performance measure<br/>shortest walking distance, goal reached,<br/>blocked paths avoided, few nodes expanded"] -.-> agent

@@ -1,0 +1,25 @@
+flowchart TB
+  user([Student in a web browser])
+  subgraph fe["Frontend: Next.js, TypeScript, Tailwind, Leaflet (port 3000)"]
+    pages["Pages: Overview, Navigation, Locations, Visualizer, About"]
+    client["lib/api.ts (fetch, JSON)"]
+    pages --> client
+  end
+  subgraph be["Backend: Java, Spring Boot (port 8080)"]
+    ctrl["REST controllers + request validation"]
+    svc["Services: Navigation, Location, CampusGraph, Directions"]
+    astar["AStarAlgorithm (hand written)<br/>EuclideanHeuristic"]
+    graphm["CampusGraph: weighted undirected adjacency list"]
+    repo["JsonCampusDataRepository"]
+    ctrl --> svc
+    svc --> astar
+    astar --> graphm
+    svc --> graphm
+    svc --> repo
+  end
+  sample[("campus.json<br/>bundled sample, read only")]
+  saved[("data/campus.json<br/>saved edits")]
+  user --> pages
+  client -- "HTTP + JSON, CORS" --> ctrl
+  repo -. "used if no saved file" .-> sample
+  repo <--> saved

@@ -1,0 +1,2652 @@
+{
+  "results": [
+    {
+      "id": "TC01",
+      "scenario": "Normal route",
+      "input": "boys_hostel -> cse_lab",
+      "expected": "Shortest path, equal to independent Dijkstra",
+      "actual": "boys_hostel > main_ground > cse_department > cse_lab; 470.3 m (oracle 470.3 m)",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC02",
+      "scenario": "Source equals destination",
+      "input": "library -> library",
+      "expected": "Rejected with HTTP 400",
+      "actual": "HTTP 400: Start and destination must be different locations.",
+      "result": "PASS",
+      "source": "NavigationService.java"
+    },
+    {
+      "id": "TC03",
+      "scenario": "Invalid source",
+      "input": "zzz -> library",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404: Unknown source location: 'zzz'.",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC04",
+      "scenario": "Invalid destination",
+      "input": "library -> zzz",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404: Unknown destination location: 'zzz'.",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC05",
+      "scenario": "Empty source",
+      "input": "source \"\"",
+      "expected": "HTTP 400 validation error",
+      "actual": "HTTP 400: Choose a start location.",
+      "result": "PASS",
+      "source": "RouteRequest.java"
+    },
+    {
+      "id": "TC06",
+      "scenario": "Empty destination",
+      "input": "destination \"\"",
+      "expected": "HTTP 400 validation error",
+      "actual": "HTTP 400: Choose a destination.",
+      "result": "PASS",
+      "source": "RouteRequest.java"
+    },
+    {
+      "id": "TC07",
+      "scenario": "Blocked path",
+      "input": "block boys_hostel--main_ground; boys_hostel -> cse_lab",
+      "expected": "New shortest route that avoids the edge",
+      "actual": "boys_hostel > canteen > main_ground > cse_department > cse_lab; 478.9 m",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC08",
+      "scenario": "Multiple blocked paths",
+      "input": "block boys_hostel--main_ground, boys_hostel--canteen",
+      "expected": "Another valid shortest route avoiding both",
+      "actual": "boys_hostel > health_center > library > central_junction > cse_department > cse_lab; 543.6 m",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC09",
+      "scenario": "No possible route",
+      "input": "block both Sports Complex paths; library -> sports_complex",
+      "expected": "success=false with message, HTTP 200",
+      "actual": "HTTP 200, success=false: No walkable route from Library to Sports Complex.",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC10",
+      "scenario": "Disconnected location",
+      "input": "add location with no paths; route to it",
+      "expected": "success=false",
+      "actual": "create 201 (warning: Not connected to the rest of the campus: Annex.); route success=false",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC11",
+      "scenario": "Zero-length edge",
+      "input": "new path length 0",
+      "expected": "HTTP 400, nothing saved",
+      "actual": "HTTP 400: Path length must be greater than zero.; 16 locations",
+      "result": "PASS",
+      "source": "LocationRequest.java"
+    },
+    {
+      "id": "TC12",
+      "scenario": "Negative edge length",
+      "input": "new path length -5",
+      "expected": "HTTP 400, nothing saved",
+      "actual": "HTTP 400: Path length must be greater than zero.; 16 locations",
+      "result": "PASS",
+      "source": "LocationRequest.java"
+    },
+    {
+      "id": "TC13",
+      "scenario": "Infinite edge length",
+      "input": "new path length 1e999",
+      "expected": "HTTP 400, nothing saved",
+      "actual": "HTTP 400: Path length can be at most 10000 m.; 16 locations",
+      "result": "PASS",
+      "source": "LocationRequest.java"
+    },
+    {
+      "id": "TC14",
+      "scenario": "NaN edge length",
+      "input": "new path length \"NaN\"",
+      "expected": "HTTP 400, nothing saved",
+      "actual": "HTTP 400: Path length can be at most 10000 m.; 16 locations",
+      "result": "PASS",
+      "source": "LocationRequest.java"
+    },
+    {
+      "id": "TC15",
+      "scenario": "Duplicate location",
+      "input": "name 'library' (different case)",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409: A location with id 'library' already exists.",
+      "result": "PASS",
+      "source": "LocationService.java"
+    },
+    {
+      "id": "TC16",
+      "scenario": "Missing identifier",
+      "input": "block request without pathId",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400: A path id is required.",
+      "result": "PASS",
+      "source": "PathRequest.java"
+    },
+    {
+      "id": "TC17",
+      "scenario": "Same request repeated",
+      "input": "boys_hostel -> cse_lab x100",
+      "expected": "Identical path, distance and exploration order",
+      "actual": "1 distinct result(s) in 100 requests",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC18",
+      "scenario": "Many different requests at once",
+      "input": "all 240 ordered pairs, sent concurrently",
+      "expected": "Each equals its own oracle distance",
+      "actual": "240 requests, 0 wrong",
+      "result": "PASS",
+      "source": "NavigationService.java"
+    },
+    {
+      "id": "TC19",
+      "scenario": "Location edit is used by routing",
+      "input": "give Boys Hostel a 400 m path to CSE Lab",
+      "expected": "Next route uses the new 400 m path",
+      "actual": "PUT 200; boys_hostel > cse_lab 400 m",
+      "result": "PASS",
+      "source": "LocationService.java"
+    },
+    {
+      "id": "TC20",
+      "scenario": "Restart persistence",
+      "input": "edit, block, restart the backend",
+      "expected": "Edits and blocks kept; route history cleared",
+      "actual": "edit and block kept=true; recent routes=0; sample restored after deleting data file=true",
+      "result": "PASS",
+      "source": "JsonCampusDataRepository.java"
+    },
+    {
+      "id": "TC21",
+      "scenario": "Closed location is avoided",
+      "input": "close main_ground; boys_hostel -> cse_lab",
+      "expected": "Route does not pass through it",
+      "actual": "482.4 m without it; to closed: Main Ground is currently closed.",
+      "result": "PASS",
+      "source": "AStarAlgorithm.java"
+    },
+    {
+      "id": "TC22",
+      "scenario": "Alternative route",
+      "input": "alternative boys_hostel -> cse_lab",
+      "expected": "Different valid route, not shorter than the best",
+      "actual": "boys_hostel > canteen > main_ground > cse_department > cse_lab; 478.9 m vs best 470.3 m",
+      "result": "PASS",
+      "source": "NavigationService.java"
+    },
+    {
+      "id": "TC23",
+      "scenario": "Invalid JSON",
+      "input": "{oops",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400: The request body is not valid JSON, or a value has the wrong type.",
+      "result": "PASS",
+      "source": "GlobalExceptionHandler.java"
+    },
+    {
+      "id": "TC24",
+      "scenario": "Wrong content type",
+      "input": "text/plain",
+      "expected": "HTTP 415",
+      "actual": "HTTP 415: Content-Type 'text/plain;charset=UTF-8' is not supported.",
+      "result": "PASS",
+      "source": "GlobalExceptionHandler.java"
+    },
+    {
+      "id": "TC25",
+      "scenario": "Wrong method",
+      "input": "GET find-route",
+      "expected": "HTTP 405",
+      "actual": "HTTP 405: Method 'GET' is not supported.",
+      "result": "PASS",
+      "source": "GlobalExceptionHandler.java"
+    },
+    {
+      "id": "TC26",
+      "scenario": "Numeric category",
+      "input": "\"category\": 0",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400: The request body is not valid JSON, or a value has the wrong type.",
+      "result": "PASS",
+      "source": "application.properties"
+    },
+    {
+      "id": "TC27",
+      "scenario": "Oversized name",
+      "input": "10,000 characters",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400: Name can be at most 60 characters.",
+      "result": "PASS",
+      "source": "LocationRequest.java"
+    },
+    {
+      "id": "TC28",
+      "scenario": "Out-of-range coordinate",
+      "input": "x = 1e12",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400: X must be between 0 and 2000.",
+      "result": "PASS",
+      "source": "LocationRequest.java"
+    },
+    {
+      "id": "TC29",
+      "scenario": "Very large request body",
+      "input": "20,000 duplicate connections",
+      "expected": "Rejected with 4xx, server stays up",
+      "actual": "HTTP 400 in 616 ms; server up=true",
+      "result": "PASS",
+      "source": "LocationRequest.java"
+    },
+    {
+      "id": "TC30",
+      "scenario": "Delete location",
+      "input": "add Annex with a path, delete it",
+      "expected": "Location and its path removed",
+      "actual": "HTTP 200; 16 locations, 28 paths",
+      "result": "PASS",
+      "source": "LocationService.java"
+    },
+    {
+      "id": "TC31",
+      "scenario": "Statistics match the data",
+      "input": "block one path",
+      "expected": "16 locations, 28 paths, 27 available, 1 blocked",
+      "actual": "16/28/27/1",
+      "result": "PASS",
+      "source": "StatisticsController.java"
+    },
+    {
+      "id": "TC32",
+      "scenario": "Reset all paths",
+      "input": "block two, reset",
+      "expected": "No blocked path; original route returns",
+      "actual": "0 blocked; 470.3 m",
+      "result": "PASS",
+      "source": "CampusGraphService.java"
+    },
+    {
+      "id": "TC33",
+      "scenario": "Foreign web origin",
+      "input": "Origin: http://evil.example",
+      "expected": "HTTP 403",
+      "actual": "HTTP 403: Invalid CORS request",
+      "result": "PASS",
+      "source": "CorsConfig.java"
+    },
+    {
+      "id": "TC34",
+      "scenario": "Error response format",
+      "input": "unknown location",
+      "expected": "timestamp, status, message, fieldErrors",
+      "actual": "HTTP 404; keys fieldErrors,message,status,timestamp",
+      "result": "PASS",
+      "source": "GlobalExceptionHandler.java"
+    },
+    {
+      "id": "TC35",
+      "scenario": "Incomplete hand-edited data file",
+      "input": "campus.json with a missing category, name or x",
+      "expected": "Server refuses to start and names the problem",
+      "actual": "Refused",
+      "result": "PASS",
+      "source": "CampusGraph.java"
+    }
+  ],
+  "demos": {
+    "normal": {
+      "success": true,
+      "message": "Shortest route found.",
+      "source": "boys_hostel",
+      "destination": "cse_lab",
+      "path": [
+        "boys_hostel",
+        "main_ground",
+        "cse_department",
+        "cse_lab"
+      ],
+      "totalDistance": 470.3,
+      "estimatedTimeMinutes": 6.5,
+      "walkingSpeedMps": 1.2,
+      "nodesExplored": 5,
+      "executionTimeMs": 3.497,
+      "exploredNodes": [
+        "boys_hostel",
+        "canteen",
+        "main_ground",
+        "cse_department",
+        "cse_lab"
+      ],
+      "directions": [
+        {
+          "number": 1,
+          "instruction": "Start at Boys Hostel and head west towards Main Ground (265 m).",
+          "from": "boys_hostel",
+          "to": "main_ground",
+          "distance": 265
+        },
+        {
+          "number": 2,
+          "instruction": "At Main Ground, bear left towards CSE Department (122 m).",
+          "from": "main_ground",
+          "to": "cse_department",
+          "distance": 122.1
+        },
+        {
+          "number": 3,
+          "instruction": "At CSE Department, turn right towards Computer Science Lab (83 m).",
+          "from": "cse_department",
+          "to": "cse_lab",
+          "distance": 83.2
+        },
+        {
+          "number": 4,
+          "instruction": "Arrive at Computer Science Lab.",
+          "from": "cse_lab",
+          "to": "cse_lab",
+          "distance": 0
+        }
+      ],
+      "detour": null,
+      "algorithmTrace": [
+        {
+          "step": 0,
+          "type": "INITIALIZE",
+          "current": {
+            "nodeId": "boys_hostel",
+            "g": 0,
+            "h": 399.15535822534065,
+            "f": 399.15535822534065
+          },
+          "neighbours": [],
+          "openSet": [
+            {
+              "nodeId": "boys_hostel",
+              "g": 0,
+              "h": 399.15535822534065,
+              "f": 399.15535822534065
+            }
+          ],
+          "closedSet": [],
+          "currentPath": [
+            "boys_hostel"
+          ],
+          "explanation": "Start at Boys Hostel. g = 0 because nothing has been walked yet, and h = 399.2 m is the straight-line estimate to Computer Science Lab. It is placed in the priority queue."
+        },
+        {
+          "step": 1,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "boys_hostel",
+            "g": 0,
+            "h": 399.15535822534065,
+            "f": 399.15535822534065
+          },
+          "neighbours": [
+            {
+              "nodeId": "canteen",
+              "edgeLength": 156.52475842498527,
+              "tentativeG": 156.52475842498527,
+              "h": 250.44959572736389,
+              "f": 406.9743541523492,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "health_center",
+              "edgeLength": 150,
+              "tentativeG": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "main_ground",
+              "edgeLength": 265,
+              "tentativeG": 265,
+              "h": 150.41608956491322,
+              "f": 415.41608956491325,
+              "outcome": "ADDED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "canteen",
+              "g": 156.52475842498527,
+              "h": 250.44959572736389,
+              "f": 406.9743541523492
+            },
+            {
+              "nodeId": "main_ground",
+              "g": 265,
+              "h": 150.41608956491322,
+              "f": 415.41608956491325
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            }
+          ],
+          "closedSet": [
+            "boys_hostel"
+          ],
+          "currentPath": [
+            "boys_hostel"
+          ],
+          "explanation": "Boys Hostel is selected: f = g + h = 0.0 + 399.2 = 399.2. It is the only node in the priority queue. Its neighbours are checked: 3 added to the queue, 0 improved."
+        },
+        {
+          "step": 2,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "canteen",
+            "g": 156.52475842498527,
+            "h": 250.44959572736389,
+            "f": 406.9743541523492
+          },
+          "neighbours": [
+            {
+              "nodeId": "boys_hostel",
+              "edgeLength": 156.52475842498527,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "central_junction",
+              "edgeLength": 135,
+              "tentativeG": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "library",
+              "edgeLength": 94.86832980505137,
+              "tentativeG": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "main_ground",
+              "edgeLength": 117.04699910719626,
+              "tentativeG": 273.57175753218155,
+              "h": 150.41608956491322,
+              "f": 423.9878470970948,
+              "outcome": "NOT_IMPROVED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "main_ground",
+              "g": 265,
+              "h": 150.41608956491322,
+              "f": 415.41608956491325
+            },
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "canteen"
+          ],
+          "explanation": "Canteen is selected: f = g + h = 156.5 + 250.4 = 407.0. That is lower than the next best, Main Ground (f = 415.4). Its neighbours are checked: 2 added to the queue, 0 improved."
+        },
+        {
+          "step": 3,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "main_ground",
+            "g": 265,
+            "h": 150.41608956491322,
+            "f": 415.41608956491325
+          },
+          "neighbours": [
+            {
+              "nodeId": "boys_hostel",
+              "edgeLength": 265,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "canteen",
+              "edgeLength": 117.04699910719626,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "cse_department",
+              "edgeLength": 122.06555615733703,
+              "tentativeG": 387.065556157337,
+              "h": 83.21658488546619,
+              "f": 470.28214104280323,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "sports_complex",
+              "edgeLength": 160,
+              "tentativeG": 425,
+              "h": 105,
+              "f": 530,
+              "outcome": "ADDED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "cse_department",
+              "g": 387.065556157337,
+              "h": 83.21658488546619,
+              "f": 470.28214104280323
+            },
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "sports_complex",
+              "g": 425,
+              "h": 105,
+              "f": 530
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen",
+            "main_ground"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "main_ground"
+          ],
+          "explanation": "Main Ground is selected: f = g + h = 265.0 + 150.4 = 415.4. That is lower than the next best, Central Junction (f = 481.6). Its neighbours are checked: 2 added to the queue, 0 improved."
+        },
+        {
+          "step": 4,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "cse_department",
+            "g": 387.065556157337,
+            "h": 83.21658488546619,
+            "f": 470.28214104280323
+          },
+          "neighbours": [
+            {
+              "nodeId": "central_junction",
+              "edgeLength": 107.70329614269008,
+              "tentativeG": 494.7688523000271,
+              "h": 190.06577808748213,
+              "f": 684.8346303875093,
+              "outcome": "NOT_IMPROVED"
+            },
+            {
+              "nodeId": "cse_lab",
+              "edgeLength": 83.21658488546619,
+              "tentativeG": 470.28214104280323,
+              "h": 0,
+              "f": 470.28214104280323,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "main_ground",
+              "edgeLength": 122.06555615733703,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "mechanical_department",
+              "edgeLength": 114.0175425099138,
+              "tentativeG": 501.08309866725085,
+              "h": 116.72617529928752,
+              "f": 617.8092739665384,
+              "outcome": "ADDED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "cse_lab",
+              "g": 470.28214104280323,
+              "h": 0,
+              "f": 470.28214104280323
+            },
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "sports_complex",
+              "g": 425,
+              "h": 105,
+              "f": 530
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            },
+            {
+              "nodeId": "mechanical_department",
+              "g": 501.08309866725085,
+              "h": 116.72617529928752,
+              "f": 617.8092739665384
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen",
+            "main_ground",
+            "cse_department"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "main_ground",
+            "cse_department"
+          ],
+          "explanation": "CSE Department is selected: f = g + h = 387.1 + 83.2 = 470.3. That is lower than the next best, Central Junction (f = 481.6). Its neighbours are checked: 2 added to the queue, 0 improved."
+        },
+        {
+          "step": 5,
+          "type": "GOAL_REACHED",
+          "current": {
+            "nodeId": "cse_lab",
+            "g": 470.28214104280323,
+            "h": 0,
+            "f": 470.28214104280323
+          },
+          "neighbours": [],
+          "openSet": [
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "sports_complex",
+              "g": 425,
+              "h": 105,
+              "f": 530
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            },
+            {
+              "nodeId": "mechanical_department",
+              "g": 501.08309866725085,
+              "h": 116.72617529928752,
+              "f": 617.8092739665384
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen",
+            "main_ground",
+            "cse_department",
+            "cse_lab"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "main_ground",
+            "cse_department",
+            "cse_lab"
+          ],
+          "explanation": "Computer Science Lab is selected: f = g + h = 470.3 + 0.0 = 470.3. That is lower than the next best, Central Junction (f = 481.6). The destination has been reached, so the search stops. Following the parent links backwards gives the shortest route of 470.3 m."
+        }
+      ],
+      "executionTimeOver30Runs": {
+        "trials": 30,
+        "median": 1.381,
+        "min": 0.504,
+        "max": 9.502
+      }
+    },
+    "blocked": {
+      "success": true,
+      "message": "Shortest route found.",
+      "source": "boys_hostel",
+      "destination": "cse_lab",
+      "path": [
+        "boys_hostel",
+        "canteen",
+        "main_ground",
+        "cse_department",
+        "cse_lab"
+      ],
+      "totalDistance": 478.9,
+      "estimatedTimeMinutes": 6.7,
+      "walkingSpeedMps": 1.2,
+      "nodesExplored": 5,
+      "executionTimeMs": 0.927,
+      "exploredNodes": [
+        "boys_hostel",
+        "canteen",
+        "main_ground",
+        "cse_department",
+        "cse_lab"
+      ],
+      "directions": [
+        {
+          "number": 1,
+          "instruction": "Start at Boys Hostel and head south-west towards Canteen (157 m).",
+          "from": "boys_hostel",
+          "to": "canteen",
+          "distance": 156.5
+        },
+        {
+          "number": 2,
+          "instruction": "At Canteen, bear right towards Main Ground (117 m).",
+          "from": "canteen",
+          "to": "main_ground",
+          "distance": 117
+        },
+        {
+          "number": 3,
+          "instruction": "At Main Ground, turn left towards CSE Department (122 m).",
+          "from": "main_ground",
+          "to": "cse_department",
+          "distance": 122.1
+        },
+        {
+          "number": 4,
+          "instruction": "At CSE Department, turn right towards Computer Science Lab (83 m).",
+          "from": "cse_department",
+          "to": "cse_lab",
+          "distance": 83.2
+        },
+        {
+          "number": 5,
+          "instruction": "Arrive at Computer Science Lab.",
+          "from": "cse_lab",
+          "to": "cse_lab",
+          "distance": 0
+        }
+      ],
+      "detour": {
+        "blockedPaths": [
+          {
+            "id": "boys_hostel--main_ground",
+            "from": "main_ground",
+            "to": "boys_hostel",
+            "fromName": "Main Ground",
+            "toName": "Boys Hostel",
+            "distance": 265,
+            "customDistance": true,
+            "blocked": true,
+            "closedByLocation": false
+          }
+        ],
+        "normalDistance": 470.3,
+        "extraDistance": 8.6
+      },
+      "algorithmTrace": [
+        {
+          "step": 0,
+          "type": "INITIALIZE",
+          "current": {
+            "nodeId": "boys_hostel",
+            "g": 0,
+            "h": 399.15535822534065,
+            "f": 399.15535822534065
+          },
+          "neighbours": [],
+          "openSet": [
+            {
+              "nodeId": "boys_hostel",
+              "g": 0,
+              "h": 399.15535822534065,
+              "f": 399.15535822534065
+            }
+          ],
+          "closedSet": [],
+          "currentPath": [
+            "boys_hostel"
+          ],
+          "explanation": "Start at Boys Hostel. g = 0 because nothing has been walked yet, and h = 399.2 m is the straight-line estimate to Computer Science Lab. It is placed in the priority queue."
+        },
+        {
+          "step": 1,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "boys_hostel",
+            "g": 0,
+            "h": 399.15535822534065,
+            "f": 399.15535822534065
+          },
+          "neighbours": [
+            {
+              "nodeId": "canteen",
+              "edgeLength": 156.52475842498527,
+              "tentativeG": 156.52475842498527,
+              "h": 250.44959572736389,
+              "f": 406.9743541523492,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "health_center",
+              "edgeLength": 150,
+              "tentativeG": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "main_ground",
+              "edgeLength": 265,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "BLOCKED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "canteen",
+              "g": 156.52475842498527,
+              "h": 250.44959572736389,
+              "f": 406.9743541523492
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            }
+          ],
+          "closedSet": [
+            "boys_hostel"
+          ],
+          "currentPath": [
+            "boys_hostel"
+          ],
+          "explanation": "Boys Hostel is selected: f = g + h = 0.0 + 399.2 = 399.2. It is the only node in the priority queue. Its neighbours are checked: 2 added to the queue, 0 improved. 1 was skipped as blocked or closed."
+        },
+        {
+          "step": 2,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "canteen",
+            "g": 156.52475842498527,
+            "h": 250.44959572736389,
+            "f": 406.9743541523492
+          },
+          "neighbours": [
+            {
+              "nodeId": "boys_hostel",
+              "edgeLength": 156.52475842498527,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "central_junction",
+              "edgeLength": 135,
+              "tentativeG": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "library",
+              "edgeLength": 94.86832980505137,
+              "tentativeG": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "main_ground",
+              "edgeLength": 117.04699910719626,
+              "tentativeG": 273.57175753218155,
+              "h": 150.41608956491322,
+              "f": 423.9878470970948,
+              "outcome": "ADDED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "main_ground",
+              "g": 273.57175753218155,
+              "h": 150.41608956491322,
+              "f": 423.9878470970948
+            },
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "canteen"
+          ],
+          "explanation": "Canteen is selected: f = g + h = 156.5 + 250.4 = 407.0. That is lower than the next best, Health Center (f = 524.1). Its neighbours are checked: 3 added to the queue, 0 improved."
+        },
+        {
+          "step": 3,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "main_ground",
+            "g": 273.57175753218155,
+            "h": 150.41608956491322,
+            "f": 423.9878470970948
+          },
+          "neighbours": [
+            {
+              "nodeId": "boys_hostel",
+              "edgeLength": 265,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "canteen",
+              "edgeLength": 117.04699910719626,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "cse_department",
+              "edgeLength": 122.06555615733703,
+              "tentativeG": 395.6373136895186,
+              "h": 83.21658488546619,
+              "f": 478.8538985749848,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "sports_complex",
+              "edgeLength": 160,
+              "tentativeG": 433.57175753218155,
+              "h": 105,
+              "f": 538.5717575321816,
+              "outcome": "ADDED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "cse_department",
+              "g": 395.6373136895186,
+              "h": 83.21658488546619,
+              "f": 478.8538985749848
+            },
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "sports_complex",
+              "g": 433.57175753218155,
+              "h": 105,
+              "f": 538.5717575321816
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen",
+            "main_ground"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "canteen",
+            "main_ground"
+          ],
+          "explanation": "Main Ground is selected: f = g + h = 273.6 + 150.4 = 424.0. That is lower than the next best, Central Junction (f = 481.6). Its neighbours are checked: 2 added to the queue, 0 improved."
+        },
+        {
+          "step": 4,
+          "type": "EXPAND",
+          "current": {
+            "nodeId": "cse_department",
+            "g": 395.6373136895186,
+            "h": 83.21658488546619,
+            "f": 478.8538985749848
+          },
+          "neighbours": [
+            {
+              "nodeId": "central_junction",
+              "edgeLength": 107.70329614269008,
+              "tentativeG": 503.34060983220866,
+              "h": 190.06577808748213,
+              "f": 693.4063879196908,
+              "outcome": "NOT_IMPROVED"
+            },
+            {
+              "nodeId": "cse_lab",
+              "edgeLength": 83.21658488546619,
+              "tentativeG": 478.8538985749848,
+              "h": 0,
+              "f": 478.8538985749848,
+              "outcome": "ADDED"
+            },
+            {
+              "nodeId": "main_ground",
+              "edgeLength": 122.06555615733703,
+              "tentativeG": null,
+              "h": null,
+              "f": null,
+              "outcome": "ALREADY_EXPLORED"
+            },
+            {
+              "nodeId": "mechanical_department",
+              "edgeLength": 114.0175425099138,
+              "tentativeG": 509.6548561994324,
+              "h": 116.72617529928752,
+              "f": 626.38103149872,
+              "outcome": "ADDED"
+            }
+          ],
+          "openSet": [
+            {
+              "nodeId": "cse_lab",
+              "g": 478.8538985749848,
+              "h": 0,
+              "f": 478.8538985749848
+            },
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "sports_complex",
+              "g": 433.57175753218155,
+              "h": 105,
+              "f": 538.5717575321816
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            },
+            {
+              "nodeId": "mechanical_department",
+              "g": 509.6548561994324,
+              "h": 116.72617529928752,
+              "f": 626.38103149872
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen",
+            "main_ground",
+            "cse_department"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "canteen",
+            "main_ground",
+            "cse_department"
+          ],
+          "explanation": "CSE Department is selected: f = g + h = 395.6 + 83.2 = 478.9. That is lower than the next best, Central Junction (f = 481.6). Its neighbours are checked: 2 added to the queue, 0 improved."
+        },
+        {
+          "step": 5,
+          "type": "GOAL_REACHED",
+          "current": {
+            "nodeId": "cse_lab",
+            "g": 478.8538985749848,
+            "h": 0,
+            "f": 478.8538985749848
+          },
+          "neighbours": [],
+          "openSet": [
+            {
+              "nodeId": "central_junction",
+              "g": 291.5247584249853,
+              "h": 190.06577808748213,
+              "f": 481.59053651246745
+            },
+            {
+              "nodeId": "health_center",
+              "g": 150,
+              "h": 374.0655022853618,
+              "f": 524.0655022853618
+            },
+            {
+              "nodeId": "sports_complex",
+              "g": 433.57175753218155,
+              "h": 105,
+              "f": 538.5717575321816
+            },
+            {
+              "nodeId": "library",
+              "g": 251.39308823003665,
+              "h": 289.8706608127149,
+              "f": 541.2637490427516
+            },
+            {
+              "nodeId": "mechanical_department",
+              "g": 509.6548561994324,
+              "h": 116.72617529928752,
+              "f": 626.38103149872
+            }
+          ],
+          "closedSet": [
+            "boys_hostel",
+            "canteen",
+            "main_ground",
+            "cse_department",
+            "cse_lab"
+          ],
+          "currentPath": [
+            "boys_hostel",
+            "canteen",
+            "main_ground",
+            "cse_department",
+            "cse_lab"
+          ],
+          "explanation": "Computer Science Lab is selected: f = g + h = 478.9 + 0.0 = 478.9. That is lower than the next best, Central Junction (f = 481.6). The destination has been reached, so the search stops. Following the parent links backwards gives the shortest route of 478.9 m."
+        }
+      ]
+    },
+    "unreachable": {
+      "status": 200,
+      "body": {
+        "success": false,
+        "message": "No walkable route from Library to Sports Complex.",
+        "source": "library",
+        "destination": "sports_complex",
+        "path": [],
+        "totalDistance": 0,
+        "estimatedTimeMinutes": 0,
+        "walkingSpeedMps": 1.2,
+        "nodesExplored": 15,
+        "executionTimeMs": 1.415,
+        "exploredNodes": [
+          "library",
+          "canteen",
+          "main_ground",
+          "central_junction",
+          "cse_department",
+          "cse_lab",
+          "seminar_hall",
+          "health_center",
+          "admin_block",
+          "mechanical_department",
+          "boys_hostel",
+          "main_entrance",
+          "parking_area",
+          "civil_department",
+          "girls_hostel"
+        ],
+        "directions": [],
+        "detour": {
+          "blockedPaths": [
+            {
+              "id": "main_ground--sports_complex",
+              "from": "sports_complex",
+              "to": "main_ground",
+              "fromName": "Sports Complex",
+              "toName": "Main Ground",
+              "distance": 160,
+              "customDistance": true,
+              "blocked": true,
+              "closedByLocation": false
+            }
+          ],
+          "normalDistance": 371.9,
+          "extraDistance": null
+        },
+        "algorithmTrace": [
+          {
+            "step": 0,
+            "type": "INITIALIZE",
+            "current": {
+              "nodeId": "library",
+              "g": 0,
+              "h": 332.86633954186476,
+              "f": 332.86633954186476
+            },
+            "neighbours": [],
+            "openSet": [
+              {
+                "nodeId": "library",
+                "g": 0,
+                "h": 332.86633954186476,
+                "f": 332.86633954186476
+              }
+            ],
+            "closedSet": [],
+            "currentPath": [
+              "library"
+            ],
+            "explanation": "Start at Library. g = 0 because nothing has been walked yet, and h = 332.9 m is the straight-line estimate to Sports Complex. It is placed in the priority queue."
+          },
+          {
+            "step": 1,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "library",
+              "g": 0,
+              "h": 332.86633954186476,
+              "f": 332.86633954186476
+            },
+            "neighbours": [
+              {
+                "nodeId": "canteen",
+                "edgeLength": 94.86832980505137,
+                "tentativeG": 94.86832980505137,
+                "h": 265.70660511172844,
+                "f": 360.5749349167798,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "central_junction",
+                "edgeLength": 110.45361017187261,
+                "tentativeG": 110.45361017187261,
+                "h": 254.95097567963924,
+                "f": 365.40458585151185,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "health_center",
+                "edgeLength": 92.19544457292888,
+                "tentativeG": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "seminar_hall",
+                "edgeLength": 80,
+                "tentativeG": 80,
+                "h": 382.099463490856,
+                "f": 462.099463490856,
+                "outcome": "ADDED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "canteen",
+                "g": 94.86832980505137,
+                "h": 265.70660511172844,
+                "f": 360.5749349167798
+              },
+              {
+                "nodeId": "central_junction",
+                "g": 110.45361017187261,
+                "h": 254.95097567963924,
+                "f": 365.40458585151185
+              },
+              {
+                "nodeId": "seminar_hall",
+                "g": 80,
+                "h": 382.099463490856,
+                "f": 462.099463490856
+              },
+              {
+                "nodeId": "health_center",
+                "g": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563
+              }
+            ],
+            "closedSet": [
+              "library"
+            ],
+            "currentPath": [
+              "library"
+            ],
+            "explanation": "Library is selected: f = g + h = 0.0 + 332.9 = 332.9. It is the only node in the priority queue. Its neighbours are checked: 4 added to the queue, 0 improved."
+          },
+          {
+            "step": 2,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "canteen",
+              "g": 94.86832980505137,
+              "h": 265.70660511172844,
+              "f": 360.5749349167798
+            },
+            "neighbours": [
+              {
+                "nodeId": "boys_hostel",
+                "edgeLength": 156.52475842498527,
+                "tentativeG": 251.39308823003665,
+                "h": 390.51248379533274,
+                "f": 641.9055720253693,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "central_junction",
+                "edgeLength": 135,
+                "tentativeG": 229.86832980505136,
+                "h": 254.95097567963924,
+                "f": 484.81930548469063,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "library",
+                "edgeLength": 94.86832980505137,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "main_ground",
+                "edgeLength": 117.04699910719626,
+                "tentativeG": 211.91532891224762,
+                "h": 148.66068747318505,
+                "f": 360.5760163854327,
+                "outcome": "ADDED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "main_ground",
+                "g": 211.91532891224762,
+                "h": 148.66068747318505,
+                "f": 360.5760163854327
+              },
+              {
+                "nodeId": "central_junction",
+                "g": 110.45361017187261,
+                "h": 254.95097567963924,
+                "f": 365.40458585151185
+              },
+              {
+                "nodeId": "seminar_hall",
+                "g": 80,
+                "h": 382.099463490856,
+                "f": 462.099463490856
+              },
+              {
+                "nodeId": "health_center",
+                "g": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 251.39308823003665,
+                "h": 390.51248379533274,
+                "f": 641.9055720253693
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen"
+            ],
+            "currentPath": [
+              "library",
+              "canteen"
+            ],
+            "explanation": "Canteen is selected: f = g + h = 94.9 + 265.7 = 360.6. That is lower than the next best, Central Junction (f = 365.4). Its neighbours are checked: 2 added to the queue, 0 improved."
+          },
+          {
+            "step": 3,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "main_ground",
+              "g": 211.91532891224762,
+              "h": 148.66068747318505,
+              "f": 360.5760163854327
+            },
+            "neighbours": [
+              {
+                "nodeId": "boys_hostel",
+                "edgeLength": 265,
+                "tentativeG": 476.9153289122476,
+                "h": 390.51248379533274,
+                "f": 867.4278127075804,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "canteen",
+                "edgeLength": 117.04699910719626,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "cse_department",
+                "edgeLength": 122.06555615733703,
+                "tentativeG": 333.98088506958464,
+                "h": 165.5294535724685,
+                "f": 499.51033864205317,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "sports_complex",
+                "edgeLength": 160,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "BLOCKED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "central_junction",
+                "g": 110.45361017187261,
+                "h": 254.95097567963924,
+                "f": 365.40458585151185
+              },
+              {
+                "nodeId": "seminar_hall",
+                "g": 80,
+                "h": 382.099463490856,
+                "f": 462.099463490856
+              },
+              {
+                "nodeId": "health_center",
+                "g": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563
+              },
+              {
+                "nodeId": "cse_department",
+                "g": 333.98088506958464,
+                "h": 165.5294535724685,
+                "f": 499.51033864205317
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 251.39308823003665,
+                "h": 390.51248379533274,
+                "f": 641.9055720253693
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground"
+            ],
+            "currentPath": [
+              "library",
+              "canteen",
+              "main_ground"
+            ],
+            "explanation": "Main Ground is selected: f = g + h = 211.9 + 148.7 = 360.6. That is lower than the next best, Central Junction (f = 365.4). Its neighbours are checked: 1 added to the queue, 0 improved. 1 was skipped as blocked or closed."
+          },
+          {
+            "step": 4,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "central_junction",
+              "g": 110.45361017187261,
+              "h": 254.95097567963924,
+              "f": 365.40458585151185
+            },
+            "neighbours": [
+              {
+                "nodeId": "admin_block",
+                "edgeLength": 90,
+                "tentativeG": 200.4536101718726,
+                "h": 327.566787083184,
+                "f": 528.0203972550567,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "canteen",
+                "edgeLength": 135,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "cse_department",
+                "edgeLength": 107.70329614269008,
+                "tentativeG": 218.1569063145627,
+                "h": 165.5294535724685,
+                "f": 383.6863598870312,
+                "outcome": "UPDATED"
+              },
+              {
+                "nodeId": "library",
+                "edgeLength": 110.45361017187261,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "mechanical_department",
+                "edgeLength": 200,
+                "tentativeG": 310.4536101718726,
+                "h": 220.90722034374522,
+                "f": 531.3608305156179,
+                "outcome": "ADDED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "cse_department",
+                "g": 218.1569063145627,
+                "h": 165.5294535724685,
+                "f": 383.6863598870312
+              },
+              {
+                "nodeId": "seminar_hall",
+                "g": 80,
+                "h": 382.099463490856,
+                "f": 462.099463490856
+              },
+              {
+                "nodeId": "health_center",
+                "g": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563
+              },
+              {
+                "nodeId": "admin_block",
+                "g": 200.4536101718726,
+                "h": 327.566787083184,
+                "f": 528.0203972550567
+              },
+              {
+                "nodeId": "mechanical_department",
+                "g": 310.4536101718726,
+                "h": 220.90722034374522,
+                "f": 531.3608305156179
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 251.39308823003665,
+                "h": 390.51248379533274,
+                "f": 641.9055720253693
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction"
+            ],
+            "currentPath": [
+              "library",
+              "central_junction"
+            ],
+            "explanation": "Central Junction is selected: f = g + h = 110.5 + 255.0 = 365.4. That is lower than the next best, Seminar Hall (f = 462.1). Its neighbours are checked: 2 added to the queue, 1 improved."
+          },
+          {
+            "step": 5,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "cse_department",
+              "g": 218.1569063145627,
+              "h": 165.5294535724685,
+              "f": 383.6863598870312
+            },
+            "neighbours": [
+              {
+                "nodeId": "central_junction",
+                "edgeLength": 107.70329614269008,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "cse_lab",
+                "edgeLength": 83.21658488546619,
+                "tentativeG": 301.37349120002887,
+                "h": 105,
+                "f": 406.37349120002887,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "main_ground",
+                "edgeLength": 122.06555615733703,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "mechanical_department",
+                "edgeLength": 114.0175425099138,
+                "tentativeG": 332.1744488244765,
+                "h": 220.90722034374522,
+                "f": 553.0816691682217,
+                "outcome": "NOT_IMPROVED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "cse_lab",
+                "g": 301.37349120002887,
+                "h": 105,
+                "f": 406.37349120002887
+              },
+              {
+                "nodeId": "seminar_hall",
+                "g": 80,
+                "h": 382.099463490856,
+                "f": 462.099463490856
+              },
+              {
+                "nodeId": "health_center",
+                "g": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563
+              },
+              {
+                "nodeId": "admin_block",
+                "g": 200.4536101718726,
+                "h": 327.566787083184,
+                "f": 528.0203972550567
+              },
+              {
+                "nodeId": "mechanical_department",
+                "g": 310.4536101718726,
+                "h": 220.90722034374522,
+                "f": 531.3608305156179
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 251.39308823003665,
+                "h": 390.51248379533274,
+                "f": 641.9055720253693
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department"
+            ],
+            "currentPath": [
+              "library",
+              "central_junction",
+              "cse_department"
+            ],
+            "explanation": "CSE Department is selected: f = g + h = 218.2 + 165.5 = 383.7. That is lower than the next best, Seminar Hall (f = 462.1). Its neighbours are checked: 1 added to the queue, 0 improved."
+          },
+          {
+            "step": 6,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "cse_lab",
+              "g": 301.37349120002887,
+              "h": 105,
+              "f": 406.37349120002887
+            },
+            "neighbours": [
+              {
+                "nodeId": "cse_department",
+                "edgeLength": 83.21658488546619,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "mechanical_department",
+                "edgeLength": 125,
+                "tentativeG": 426.37349120002887,
+                "h": 220.90722034374522,
+                "f": 647.280711543774,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "sports_complex",
+                "edgeLength": 105,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "BLOCKED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "seminar_hall",
+                "g": 80,
+                "h": 382.099463490856,
+                "f": 462.099463490856
+              },
+              {
+                "nodeId": "health_center",
+                "g": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563
+              },
+              {
+                "nodeId": "admin_block",
+                "g": 200.4536101718726,
+                "h": 327.566787083184,
+                "f": 528.0203972550567
+              },
+              {
+                "nodeId": "mechanical_department",
+                "g": 310.4536101718726,
+                "h": 220.90722034374522,
+                "f": 531.3608305156179
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 251.39308823003665,
+                "h": 390.51248379533274,
+                "f": 641.9055720253693
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab"
+            ],
+            "currentPath": [
+              "library",
+              "central_junction",
+              "cse_department",
+              "cse_lab"
+            ],
+            "explanation": "Computer Science Lab is selected: f = g + h = 301.4 + 105.0 = 406.4. That is lower than the next best, Seminar Hall (f = 462.1). Its neighbours are checked: 0 added to the queue, 0 improved. 1 was skipped as blocked or closed."
+          },
+          {
+            "step": 7,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "seminar_hall",
+              "g": 80,
+              "h": 382.099463490856,
+              "f": 462.099463490856
+            },
+            "neighbours": [
+              {
+                "nodeId": "admin_block",
+                "edgeLength": 111.80339887498948,
+                "tentativeG": 191.80339887498948,
+                "h": 327.566787083184,
+                "f": 519.3701859581735,
+                "outcome": "UPDATED"
+              },
+              {
+                "nodeId": "girls_hostel",
+                "edgeLength": 136.01470508735443,
+                "tentativeG": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "library",
+                "edgeLength": 80,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "main_entrance",
+                "edgeLength": 155.56349186104046,
+                "tentativeG": 235.56349186104046,
+                "h": 407.18546143004664,
+                "f": 642.7489532910871,
+                "outcome": "ADDED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "health_center",
+                "g": 92.19544457292888,
+                "h": 403.11288741492746,
+                "f": 495.3083319878563
+              },
+              {
+                "nodeId": "admin_block",
+                "g": 191.80339887498948,
+                "h": 327.566787083184,
+                "f": 519.3701859581735
+              },
+              {
+                "nodeId": "mechanical_department",
+                "g": 310.4536101718726,
+                "h": 220.90722034374522,
+                "f": 531.3608305156179
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 251.39308823003665,
+                "h": 390.51248379533274,
+                "f": 641.9055720253693
+              },
+              {
+                "nodeId": "main_entrance",
+                "g": 235.56349186104046,
+                "h": 407.18546143004664,
+                "f": 642.7489532910871
+              },
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall"
+            ],
+            "currentPath": [
+              "library",
+              "seminar_hall"
+            ],
+            "explanation": "Seminar Hall is selected: f = g + h = 80.0 + 382.1 = 462.1. That is lower than the next best, Health Center (f = 495.3). Its neighbours are checked: 2 added to the queue, 1 improved."
+          },
+          {
+            "step": 8,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "health_center",
+              "g": 92.19544457292888,
+              "h": 403.11288741492746,
+              "f": 495.3083319878563
+            },
+            "neighbours": [
+              {
+                "nodeId": "boys_hostel",
+                "edgeLength": 150,
+                "tentativeG": 242.19544457292886,
+                "h": 390.51248379533274,
+                "f": 632.7079283682616,
+                "outcome": "UPDATED"
+              },
+              {
+                "nodeId": "girls_hostel",
+                "edgeLength": 145.60219778561037,
+                "tentativeG": 237.79764235853924,
+                "h": 508.0354318352215,
+                "f": 745.8330741937607,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "library",
+                "edgeLength": 92.19544457292888,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "admin_block",
+                "g": 191.80339887498948,
+                "h": 327.566787083184,
+                "f": 519.3701859581735
+              },
+              {
+                "nodeId": "mechanical_department",
+                "g": 310.4536101718726,
+                "h": 220.90722034374522,
+                "f": 531.3608305156179
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 242.19544457292886,
+                "h": 390.51248379533274,
+                "f": 632.7079283682616
+              },
+              {
+                "nodeId": "main_entrance",
+                "g": 235.56349186104046,
+                "h": 407.18546143004664,
+                "f": 642.7489532910871
+              },
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center"
+            ],
+            "currentPath": [
+              "library",
+              "health_center"
+            ],
+            "explanation": "Health Center is selected: f = g + h = 92.2 + 403.1 = 495.3. That is lower than the next best, Administrative Block (f = 519.4). Its neighbours are checked: 0 added to the queue, 1 improved."
+          },
+          {
+            "step": 9,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "admin_block",
+              "g": 191.80339887498948,
+              "h": 327.566787083184,
+              "f": 519.3701859581735
+            },
+            "neighbours": [
+              {
+                "nodeId": "central_junction",
+                "edgeLength": 90,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "main_entrance",
+                "edgeLength": 90,
+                "tentativeG": 281.8033988749895,
+                "h": 407.18546143004664,
+                "f": 688.9888603050362,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "parking_area",
+                "edgeLength": 143.17821063276352,
+                "tentativeG": 334.981609507753,
+                "h": 342.3448553724738,
+                "f": 677.3264648802267,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "seminar_hall",
+                "edgeLength": 111.80339887498948,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "mechanical_department",
+                "g": 310.4536101718726,
+                "h": 220.90722034374522,
+                "f": 531.3608305156179
+              },
+              {
+                "nodeId": "boys_hostel",
+                "g": 242.19544457292886,
+                "h": 390.51248379533274,
+                "f": 632.7079283682616
+              },
+              {
+                "nodeId": "main_entrance",
+                "g": 235.56349186104046,
+                "h": 407.18546143004664,
+                "f": 642.7489532910871
+              },
+              {
+                "nodeId": "parking_area",
+                "g": 334.981609507753,
+                "h": 342.3448553724738,
+                "f": 677.3264648802267
+              },
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block"
+            ],
+            "currentPath": [
+              "library",
+              "seminar_hall",
+              "admin_block"
+            ],
+            "explanation": "Administrative Block is selected: f = g + h = 191.8 + 327.6 = 519.4. That is lower than the next best, Mechanical Department (f = 531.4). Its neighbours are checked: 1 added to the queue, 0 improved."
+          },
+          {
+            "step": 10,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "mechanical_department",
+              "g": 310.4536101718726,
+              "h": 220.90722034374522,
+              "f": 531.3608305156179
+            },
+            "neighbours": [
+              {
+                "nodeId": "central_junction",
+                "edgeLength": 200,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "civil_department",
+                "edgeLength": 86.02325267042627,
+                "tentativeG": 396.47686284229883,
+                "h": 298.328677803526,
+                "f": 694.8055406458247,
+                "outcome": "ADDED"
+              },
+              {
+                "nodeId": "cse_department",
+                "edgeLength": 114.0175425099138,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "cse_lab",
+                "edgeLength": 125,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "boys_hostel",
+                "g": 242.19544457292886,
+                "h": 390.51248379533274,
+                "f": 632.7079283682616
+              },
+              {
+                "nodeId": "main_entrance",
+                "g": 235.56349186104046,
+                "h": 407.18546143004664,
+                "f": 642.7489532910871
+              },
+              {
+                "nodeId": "parking_area",
+                "g": 334.981609507753,
+                "h": 342.3448553724738,
+                "f": 677.3264648802267
+              },
+              {
+                "nodeId": "civil_department",
+                "g": 396.47686284229883,
+                "h": 298.328677803526,
+                "f": 694.8055406458247
+              },
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block",
+              "mechanical_department"
+            ],
+            "currentPath": [
+              "library",
+              "central_junction",
+              "mechanical_department"
+            ],
+            "explanation": "Mechanical Department is selected: f = g + h = 310.5 + 220.9 = 531.4. That is lower than the next best, Boys Hostel (f = 632.7). Its neighbours are checked: 1 added to the queue, 0 improved."
+          },
+          {
+            "step": 11,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "boys_hostel",
+              "g": 242.19544457292886,
+              "h": 390.51248379533274,
+              "f": 632.7079283682616
+            },
+            "neighbours": [
+              {
+                "nodeId": "canteen",
+                "edgeLength": 156.52475842498527,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "health_center",
+                "edgeLength": 150,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "main_ground",
+                "edgeLength": 265,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "main_entrance",
+                "g": 235.56349186104046,
+                "h": 407.18546143004664,
+                "f": 642.7489532910871
+              },
+              {
+                "nodeId": "parking_area",
+                "g": 334.981609507753,
+                "h": 342.3448553724738,
+                "f": 677.3264648802267
+              },
+              {
+                "nodeId": "civil_department",
+                "g": 396.47686284229883,
+                "h": 298.328677803526,
+                "f": 694.8055406458247
+              },
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block",
+              "mechanical_department",
+              "boys_hostel"
+            ],
+            "currentPath": [
+              "library",
+              "health_center",
+              "boys_hostel"
+            ],
+            "explanation": "Boys Hostel is selected: f = g + h = 242.2 + 390.5 = 632.7. That is lower than the next best, Main Entrance (f = 642.7). Its neighbours are checked: 0 added to the queue, 0 improved."
+          },
+          {
+            "step": 12,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "main_entrance",
+              "g": 235.56349186104046,
+              "h": 407.18546143004664,
+              "f": 642.7489532910871
+            },
+            "neighbours": [
+              {
+                "nodeId": "admin_block",
+                "edgeLength": 90,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "girls_hostel",
+                "edgeLength": 270,
+                "tentativeG": 505.56349186104046,
+                "h": 508.0354318352215,
+                "f": 1013.598923696262,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "parking_area",
+                "edgeLength": 140,
+                "tentativeG": 375.56349186104046,
+                "h": 342.3448553724738,
+                "f": 717.9083472335142,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "seminar_hall",
+                "edgeLength": 155.56349186104046,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "parking_area",
+                "g": 334.981609507753,
+                "h": 342.3448553724738,
+                "f": 677.3264648802267
+              },
+              {
+                "nodeId": "civil_department",
+                "g": 396.47686284229883,
+                "h": 298.328677803526,
+                "f": 694.8055406458247
+              },
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block",
+              "mechanical_department",
+              "boys_hostel",
+              "main_entrance"
+            ],
+            "currentPath": [
+              "library",
+              "seminar_hall",
+              "main_entrance"
+            ],
+            "explanation": "Main Entrance is selected: f = g + h = 235.6 + 407.2 = 642.7. That is lower than the next best, Parking Area (f = 677.3). Its neighbours are checked: 0 added to the queue, 0 improved."
+          },
+          {
+            "step": 13,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "parking_area",
+              "g": 334.981609507753,
+              "h": 342.3448553724738,
+              "f": 677.3264648802267
+            },
+            "neighbours": [
+              {
+                "nodeId": "admin_block",
+                "edgeLength": 143.17821063276352,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "civil_department",
+                "edgeLength": 130,
+                "tentativeG": 464.981609507753,
+                "h": 298.328677803526,
+                "f": 763.3102873112789,
+                "outcome": "NOT_IMPROVED"
+              },
+              {
+                "nodeId": "main_entrance",
+                "edgeLength": 140,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "civil_department",
+                "g": 396.47686284229883,
+                "h": 298.328677803526,
+                "f": 694.8055406458247
+              },
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block",
+              "mechanical_department",
+              "boys_hostel",
+              "main_entrance",
+              "parking_area"
+            ],
+            "currentPath": [
+              "library",
+              "seminar_hall",
+              "admin_block",
+              "parking_area"
+            ],
+            "explanation": "Parking Area is selected: f = g + h = 335.0 + 342.3 = 677.3. That is lower than the next best, Civil Department (f = 694.8). Its neighbours are checked: 0 added to the queue, 0 improved."
+          },
+          {
+            "step": 14,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "civil_department",
+              "g": 396.47686284229883,
+              "h": 298.328677803526,
+              "f": 694.8055406458247
+            },
+            "neighbours": [
+              {
+                "nodeId": "mechanical_department",
+                "edgeLength": 86.02325267042627,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "parking_area",
+                "edgeLength": 130,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [
+              {
+                "nodeId": "girls_hostel",
+                "g": 216.01470508735443,
+                "h": 508.0354318352215,
+                "f": 724.0501369225759
+              }
+            ],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block",
+              "mechanical_department",
+              "boys_hostel",
+              "main_entrance",
+              "parking_area",
+              "civil_department"
+            ],
+            "currentPath": [
+              "library",
+              "central_junction",
+              "mechanical_department",
+              "civil_department"
+            ],
+            "explanation": "Civil Department is selected: f = g + h = 396.5 + 298.3 = 694.8. That is lower than the next best, Girls Hostel (f = 724.1). Its neighbours are checked: 0 added to the queue, 0 improved."
+          },
+          {
+            "step": 15,
+            "type": "EXPAND",
+            "current": {
+              "nodeId": "girls_hostel",
+              "g": 216.01470508735443,
+              "h": 508.0354318352215,
+              "f": 724.0501369225759
+            },
+            "neighbours": [
+              {
+                "nodeId": "health_center",
+                "edgeLength": 145.60219778561037,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "main_entrance",
+                "edgeLength": 270,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              },
+              {
+                "nodeId": "seminar_hall",
+                "edgeLength": 136.01470508735443,
+                "tentativeG": null,
+                "h": null,
+                "f": null,
+                "outcome": "ALREADY_EXPLORED"
+              }
+            ],
+            "openSet": [],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block",
+              "mechanical_department",
+              "boys_hostel",
+              "main_entrance",
+              "parking_area",
+              "civil_department",
+              "girls_hostel"
+            ],
+            "currentPath": [
+              "library",
+              "seminar_hall",
+              "girls_hostel"
+            ],
+            "explanation": "Girls Hostel is selected: f = g + h = 216.0 + 508.0 = 724.1. It is the only node in the priority queue. Its neighbours are checked: 0 added to the queue, 0 improved."
+          },
+          {
+            "step": 16,
+            "type": "NO_PATH",
+            "current": null,
+            "neighbours": [],
+            "openSet": [],
+            "closedSet": [
+              "library",
+              "canteen",
+              "main_ground",
+              "central_junction",
+              "cse_department",
+              "cse_lab",
+              "seminar_hall",
+              "health_center",
+              "admin_block",
+              "mechanical_department",
+              "boys_hostel",
+              "main_entrance",
+              "parking_area",
+              "civil_department",
+              "girls_hostel"
+            ],
+            "currentPath": [],
+            "explanation": "The priority queue is empty and Sports Complex was never reached, so no walkable route exists."
+          }
+        ]
+      },
+      "healthAfter": 200
+    }
+  },
+  "security": {
+    "noOriginResetStatus": 200,
+    "editThroughNetworkAddressStatus": 200,
+    "note": "Sent from this computer to its own network address; reachability from other devices depends on the firewall.",
+    "securityHeaders": {
+      "x-content-type-options": null,
+      "x-frame-options": null,
+      "content-security-policy": null,
+      "strict-transport-security": null
+    }
+  },
+  "httpRoundTripMs": {
+    "trials": 100,
+    "median": 10.553599999999278,
+    "p95": 27.03110000000015,
+    "max": 88.59090000000288
+  },
+  "badDataStartup": [
+    {
+      "missingField": "category",
+      "serverStarted": false
+    },
+    {
+      "missingField": "name",
+      "serverStarted": false
+    },
+    {
+      "missingField": "x",
+      "serverStarted": false
+    }
+  ]
+}

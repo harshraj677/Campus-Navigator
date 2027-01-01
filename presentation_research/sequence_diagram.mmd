@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor U as User
+  participant F as Next.js page
+  participant C as NavigationController
+  participant S as NavigationService
+  participant G as CampusGraphService
+  participant A as AStarAlgorithm
+  U->>F: Choose start and destination, press Find Route
+  F->>C: POST /api/navigation/find-route {source, destination}
+  C->>C: Validate request
+  C->>S: findRoute(source, destination)
+  S->>G: graph()
+  G-->>S: current graph, with blocked flags
+  S->>A: findPath(graph, source, destination)
+  A-->>S: path, distance, explored nodes, trace
+  opt some path is blocked
+    S->>A: findPath(all paths open)
+    A-->>S: normal route, to explain the detour
+  end
+  S-->>C: RouteResponse with directions and time
+  C-->>F: 200 JSON
+  F-->>U: Route on map, directions, distance and time

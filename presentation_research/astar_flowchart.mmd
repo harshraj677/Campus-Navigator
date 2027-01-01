@@ -1,0 +1,14 @@
+flowchart TD
+  a([Start: source, goal]) --> b{Both locations exist<br/>and are open?}
+  b -- No --> x([Report error or closed location])
+  b -- Yes --> c["g(source) = 0<br/>f = h(source)<br/>add source to priority queue"]
+  c --> d{Queue empty?}
+  d -- Yes --> n([No walkable route])
+  d -- No --> e["Remove entry with lowest f<br/>(ties: lowest h, then id)"]
+  e --> f{Already explored<br/>or outdated entry?}
+  f -- Yes --> d
+  f -- No --> g[Mark node explored]
+  g --> h{Is it the goal?}
+  h -- Yes --> r([Follow parent links back:<br/>shortest route])
+  h -- No --> i["Check every neighbour that is unexplored,<br/>open and reached by an unblocked path:<br/>new g = g(current) + path length.<br/>If the neighbour is new or new g is smaller,<br/>store g and parent, push f = g + h"]
+  i --> d
